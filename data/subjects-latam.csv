@@ -1,0 +1,413 @@
+university,year,semester,subject,type,credits
+unlp,1,anual,Anatomía,OB,250
+unlp,1,anual,Biología,OB,60
+unlp,1,cuatrimestral,Ciencias Sociales y Medicina,OB,60
+unlp,1,anual,"Citología, Histología y Embriología",OB,190
+unlp,1,bimestral,Informática Básica,OB,50
+unlp,1,cuatrimestral,Ciencias Exactas,OP,60
+unlp,1,cuatrimestral,Seminario en Investigación Científica,OP,50
+unlp,2,anual,Bioquímica y Biología Molecular,OB,250
+unlp,2,bimestral,Epidemiología,OB,50
+unlp,2,anual,Fisiología y Física Biológica,OB,250
+unlp,2,bimestral,Psicología Médica,OB,60
+unlp,2,bimestral,Ecología Humana y Promoción de la Salud,OP,50
+unlp,2,bimestral,Historia de la Medicina,OP,60
+unlp,3,anual,Farmacología Básica,OB,140
+unlp,3,bimestral,Informática Médica,OB,50
+unlp,3,anual,Microbiología y Parasitología,OB,150
+unlp,3,anual,Patología,OB,210
+unlp,3,cuatrimestral,Salud y Medicina Comunitaria,OB,40
+unlp,3,anual,Semiología,OB,200
+unlp,3,anual,Inglés Médico,OB,60
+unlp,3,bimestral,Genética,OP,50
+unlp,3,bimestral,Inmunología,OP,50
+unlp,3,bimestral,Salud Ambiental,OP,50
+unlp,3,cuatrimestral,Estadística Aplicada a Ciencias de la Salud,OP,60
+unlp,3,trimestral,Neuroanatomía Semiológica,OP,60
+unlp,4,bimestral,Cirugía I,OB,130
+unlp,4,bimestral,Dermatología,OB,40
+unlp,4,bimestral,Diagnóstico y Terapéutica por Imágenes Módulo 1,OB,50
+unlp,4,cuatrimestral,Farmacología Aplicada,OB,100
+unlp,4,bimestral,Infectología,OB,80
+unlp,4,anual,Medicina Interna I,OB,210
+unlp,4,bimestral,Neurología,OB,40
+unlp,4,bimestral,Oftalmología,OB,40
+unlp,4,bimestral,Ortopedia y Traumatología,OB,40
+unlp,4,bimestral,Otorrinolaringología,OB,40
+unlp,4,bimestral,Psiquiatría Módulo 1,OB,60
+unlp,4,cuatrimestral,Salud Pública Módulo 1,OB,60
+unlp,4,bimestral,Urología,OB,40
+unlp,4,bimestral,Bioquímica Clínica I,OP,50
+unlp,4,bimestral,Filosofía Médica,OP,50
+unlp,4,cuatrimestral,Nutrición Clínica,OP,30
+unlp,5,bimestral,Cirugía II,OB,130
+unlp,5,bimestral,Deontología y Medicina Legal,OB,60
+unlp,5,bimestral,Diagnóstico y Terapéutica por Imágenes Módulo 2,OB,45
+unlp,5,cuatrimestral,Ginecología,OB,80
+unlp,5,anual,Medicina Interna II,OB,210
+unlp,5,bimestral,Obstetricia,OB,60
+unlp,5,anual,Pediatría,OB,200
+unlp,5,bimestral,Psiquiatría Módulo 2,OB,60
+unlp,5,cuatrimestral,Salud Pública Módulo 2,OB,60
+unlp,5,cuatrimestral,Terapia Intensiva,OB,60
+unlp,5,bimestral,Toxicología,OB,35
+unlp,5,bimestral,Bioética,OP,50
+unlp,5,bimestral,Bioquímica Clínica II,OP,50
+unlp,5,bimestral,Cirugía de Tórax,OP,60
+unlp,5,cuatrimestral,Discapacidad Intelectual,OP,60
+unlp,5,semestral,Trasplante de Órganos,OP,100
+unlp,5,cuatrimestral,Calidad de la Atención Médica,OP,64
+unlp,5,cuatrimestral,El Paciente con Enfermedad Crónica de Alto Impacto Familiar,OP,64
+unlp,5,cuatrimestral,Enfermedades Poco Frecuentes en Medicina,OP,50
+unlp,6,anual,Práctica Final Obligatoria,PE,1400
+unam,1,,Anatomía Humana,OB,17
+unam,1,,Biología Celular e Histología Médica,OB,15
+unam,1,,Bioquímica y Biología Molecular,OB,21
+unam,1,,Embriología Humana,OB,11
+unam,1,,Integración Básico Clínica I,OB,2
+unam,1,,Psicología Médica y Salud Mental,OB,11
+unam,1,,Salud Pública y Comunidad,OB,7
+unam,1,,Salud Digital I,OB,3
+unam,1,,Asignatura Optativa I,OP,4
+unam,1,,Asignatura Optativa II,OP,4
+unam,2,,Farmacología,OB,23
+unam,2,,Fisiología,OB,23
+unam,2,,Inmunología,OB,9
+unam,2,,Integración Básico Clínica II,OB,2
+unam,2,,Introducción a la Cirugía,OB,11
+unam,2,,Microbiología y Parasitología,OB,17
+unam,2,,Promoción de la Salud en el Ciclo de Vida,OB,7
+unam,2,,Salud Digital II,OB,3
+unam,3,,Anatomía Patológica,OB,6
+unam,3,,Antropología Médica e Interculturalidad,OB,1
+unam,3,,Defensa del Huésped,OB,14
+unam,3,,Dinámica Corporal,OB,9
+unam,3,,Epidemiología Clínica y Medicina Basada en Evidencias,OB,8
+unam,3,,Farmacología Terapéutica,OB,3
+unam,3,,Genética Clínica,OB,4
+unam,3,,Homeóstasis Hemodinámica,OB,14
+unam,3,,Iniciación Clínica,OB,32
+unam,3,,Integración Clínico-básica I,OB,2
+unam,3,,Medicina Psicológica y Comunicación,OB,5
+unam,3,,Metabolismo,OB,9
+unam,3,,Salud Mental,OB,14
+unam,4,,"Ambiente, Trabajo y Salud",OB,2
+unam,4,,Bioética Médica y Profesionalismo,OB,1
+unam,4,,Historia y Filosofía de la Medicina,OB,1
+unam,4,,Integración Clínico-básica II,OB,2
+unam,4,,Medicina Clínico-Quirúrgica,OB,12
+unam,4,,Medicina de Urgencias,OB,12
+unam,4,,Medicina Legal,OB,3
+unam,4,,Salud del Adulto Mayor,OB,13
+unam,4,,Salud de la Mujer,OB,20
+unam,4,,Salud del Niño y Adolescente,OB,20
+unam,5,,Internado Médico de Pregrado,PE,36
+uady,1,1º,Anatomía Humana,OB,12
+uady,1,1º,Genética Humana y Biología del Desarrollo Prenatal,OB,9
+uady,1,1º,Regulación de las Emociones y el Estrés,OB,3
+uady,1,1º,Responsabilidad Social Universitaria,FG,6
+uady,1,1º,Introducción al Estudio de la Medicina,OB,4
+uady,1,2º,"Biología Molecular, Celular y Tisular",OB,14
+uady,1,2º,Bioquímica,OB,8
+uady,1,2º,Cultura Maya,FG,6
+uady,1,2º,Educación para la Salud,OB,4
+uady,1,2º,Antropología Social y Médica,OB,3
+uady,2,1º,Fisiología Humana,OB,15
+uady,2,1º,Desarrollo Psicosocial en la Infancia,OB,5
+uady,2,1º,Cultura Emprendedora,FG,6
+uady,2,1º,Metodología de la Investigación en el Área de la Salud,OB,5
+uady,2,2º,Fisiopatología Médica,OB,13
+uady,2,2º,Propedéutica Médica y Semiología Clínica,OB,9
+uady,2,2º,Farmacología,OB,9
+uady,2,2º,"Desarrollo Psicosocial del Adolescente, del Adulto y el Adulto Mayor",OB,5
+uady,3,1º,Cardiología,OB,6
+uady,3,1º,Métodos Auxiliares de Diagnóstico en Salud,OB,5
+uady,3,1º,Integración Básico-Clínica,OB,3
+uady,3,1º,Infectología,OB,11
+uady,3,1º,Medicina Familiar,OB,6
+uady,3,2º,Traumatología y Ortopedia,OB,6
+uady,3,2º,Gastroenterología,OB,6
+uady,3,2º,Práctica Quirúrgica,OB,4
+uady,3,2º,Epidemiología Clínica,OB,6
+uady,3,2º,Práctica Comunitaria,OB,4
+uady,4,1º,Ginecología y Obstetricia,OB,12
+uady,4,1º,Endocrinología,OB,6
+uady,4,1º,Neumología,OB,6
+uady,4,1º,Salud Pública,OB,6
+uady,4,1º,Medicina Legal,OB,4
+uady,4,2º,Pediatría,OB,11
+uady,4,2º,Neurología,OB,6
+uady,4,2º,Salud Mental y Psiquiatría,OB,6
+uady,4,2º,Reumatología e Inmunología,OB,6
+uady,4,2º,Diseño de Protocolo de Investigación,OB,4
+uady,5,1º,Medicina de Urgencias,OB,6
+uady,5,1º,Hematología,OB,5
+uady,5,1º,Urología y Nefrología,OB,6
+uady,5,1º,Geriatría,OB,5
+uady,5,1º,Oftalmología,OB,3
+uady,5,2º,Otorrinolaringología,OB,4
+uady,5,2º,Dermatología,OB,6
+uady,5,2º,Oncología Médica,OB,5
+uady,5,2º,Integración del Desempeño Clínico,OB,4
+uady,5,2º,Ética Médica,OB,3
+uady,1-5,,Asignaturas optativas,OP,66
+uady,1-5,,Asignaturas libres,OP,22
+uady,6,1º-2º,Internado Rotatorio de Pregrado,PE,40
+ucr,1,1º,Curso de Arte,FG,2
+ucr,1,1º,Curso Integrado de Humanidades I,FG,6
+ucr,1,1º,Historia de la Medicina,OB,2
+ucr,1,1º,Estrategias de Lectura en Inglés I,FG,4
+ucr,1,1º,Cálculo I,OB,3
+ucr,1,1º,Química General Intensiva,OB,4
+ucr,1,1º,Laboratorio de Química General Intensiva,OB,1
+ucr,1,2º,Biología General,OB,3
+ucr,1,2º,Laboratorio de Biología General,OB,1
+ucr,1,2º,Curso Integrado de Humanidades II,FG,6
+ucr,1,2º,Laboratorio de Física para Ciencias de la Vida,OB,1
+ucr,1,2º,Física para Ciencias Médicas,OB,3
+ucr,1,2º,Fundamentos de Química Orgánica,OB,4
+ucr,1,2º,Laboratorio de Fundamentos de Química Orgánica,OB,1
+ucr,2,1º,Laboratorio de Bioquímica para Medicina,OB,2
+ucr,2,1º,Bioquímica para Medicina,OB,6
+ucr,2,1º,Fundamentos de Psiquiatría,OB,2
+ucr,2,1º,Histología,OB,5
+ucr,2,1º,Anatomía Descriptiva,OB,5
+ucr,2,1º,Embriología,OB,2
+ucr,2,1º,Seminario de Realidad Nacional I,FG,2
+ucr,2,2º,Anatomía Topográfica Radiológica y Clínico Quirúrgica,OB,5
+ucr,2,2º,Neuroanatomía,OB,3
+ucr,2,2º,Fisiología,OB,10
+ucr,2,2º,Bloque de Optativos I,OP,1
+ucr,2,2º,Repertorio 1,FG,3
+ucr,2,2º,Seminario de Realidad Nacional II,FG,2
+ucr,3,1º,Enfermedades Infecciosas I,OB,4
+ucr,3,1º,Patología Humana I,OB,6
+ucr,3,1º,Fisiopatología y Semiología,OB,10
+ucr,3,1º,Estadística para Biociencias,OB,4
+ucr,3,2º,Enfermedades Infecciosas II,OB,4
+ucr,3,2º,Patología Humana II,OB,6
+ucr,3,2º,Propedéutica Psiquiátrica,OB,2
+ucr,3,2º,Medicina Interna I,OB,10
+ucr,4,1º,Farmacología Básica I,OB,2
+ucr,4,1º,Medicina Integral y Comunitaria I,OB,2
+ucr,4,1º,Obstetricia,OB,6
+ucr,4,1º,Ginecología,OB,6
+ucr,4,1º,Medicina Legal,OB,4
+ucr,4,2º,Farmacología Básica II,OB,2
+ucr,4,2º,Introducción a la Investigación en Medicina,OB,2
+ucr,4,2º,Genética Médica,OB,4
+ucr,4,2º,Pediatría,OB,10
+ucr,4,2º,Psiquiatría,OB,4
+ucr,5,1º,Farmacología Clínica I,OB,1
+ucr,5,1º,Medicina Integral y Comunitaria II,OB,2
+ucr,5,1º,Geriatría y Gerontología I,OB,2
+ucr,5,1º,Toxicología Clínica,OB,2
+ucr,5,1º,Medicina Interna II,OB,10
+ucr,5,2º,Farmacología Clínica II,OB,1
+ucr,5,2º,Radiología,OB,2
+ucr,5,2º,Geriatría y Gerontología II,OB,2
+ucr,5,2º,Cirugía,OB,10
+ucr,5,2º,Optativo Bloque II,OP,1
+ucr,6,1º-2º,Internado de Cirugía,PE,10
+ucr,6,1º-2º,Internado de Pediatría,PE,10
+ucr,6,1º-2º,Internado Gineco-obstetricia,PE,10
+ucr,6,1º-2º,Internado de Medicina Interna,PE,10
+ucr,6,1º-2º,Salud Comunitaria y Familiar,PE,8
+upanama,1,1º,Historia de la Medicina,OB,1
+upanama,1,1º,Lenguaje y Comunicación en Español,FG,2
+upanama,1,1º,Historia de Panamá en el Mundo Global,FG,2
+upanama,1,1º,Introducción a las Ciencias de la Salud,OB,2
+upanama,1,1º,Biología Molecular y Celular I,OB,3
+upanama,1,1º,Matemática,OB,2
+upanama,1,1º,Química General,OB,5
+upanama,1,2º,Geografía de Panamá,FG,2
+upanama,1,2º,"Sociedad, Medio Ambiente y Desarrollo Sostenible",FG,2
+upanama,1,2º,Química Orgánica,OB,6
+upanama,1,2º,Biofísica,OB,4
+upanama,1,2º,Medicina Preventiva y Social I (Bioestadística y Demografía),OB,3
+upanama,1,2º,Biología Molecular y Celular II,OB,4
+upanama,2,1º,Anatomía Humana,OB,8
+upanama,2,1º,Bioquímica Humana,OB,8
+upanama,2,1º,Embriología Humana,OB,3
+upanama,2,2º,Neuroanatomía Humana,OB,3
+upanama,2,2º,Histología Humana,OB,8
+upanama,2,2º,Microbiología Médica,OB,5
+upanama,2,2º,Inmunología Médica,OB,2
+upanama,2,2º,Lenguaje y Comunicación en Inglés,FG,2
+upanama,3,1º,Parasitología Médica,OB,4
+upanama,3,1º,Fisiología Humana,OB,8
+upanama,3,1º,Medicina Preventiva y Social II (Promoción y Educación para la Salud),OB,3
+upanama,3,1º,Psicología Médica,OB,2
+upanama,3,1º,Antropología,OB,2
+upanama,3,1º,Genética Médica,OB,2
+upanama,3,2º,Farmacología Médica,OB,8
+upanama,3,2º,Atención Primaria de Salud I,OB,3
+upanama,3,2º,Metodología de la Investigación,OB,2
+upanama,3,2º,Nutrición,OB,2
+upanama,4,1º,Propedéutica Clínica y Fisiopatología,OB,12
+upanama,4,1º,Psicopatología,OB,2
+upanama,4,1º,Atención Primaria de Salud II,OB,2
+upanama,4,1º,Medicina Preventiva y Social III (Epidemiología I),OB,3
+upanama,4,1º,Patología Humana,OB,6
+upanama,4,1º,Historia de las Relaciones de Panamá con Estados Unidos Parte A,FG,3
+upanama,4,2º,"Medicina Interna I (Hematología, Infectología e Inmunología Clínica)",OB,11
+upanama,4,2º,Pediatría I,OB,7
+upanama,4,2º,Imagenología Diagnóstica,OB,2
+upanama,4,2º,Deontología y Ética Médica,OB,2
+upanama,4,2º,Historia de las Relaciones de Panamá con Estados Unidos Parte B,FG,3
+upanama,5,1º,Obstetricia,OB,6
+upanama,5,1º,Pediatría II,OB,4
+upanama,5,1º,"Medicina Interna II (Neumología, Cardiología y Nefrología)",OB,7
+upanama,5,1º,Medicina Preventiva y Social IV (Epidemiología II),OB,3
+upanama,5,2º,Ginecología,OB,4
+upanama,5,2º,"Medicina Interna III (Reumatología, Gastroenterología y Dermatología)",OB,6
+upanama,5,2º,Cirugía I (Cirugía General),OB,6
+upanama,5,2º,Medicina Legal,OB,2
+upanama,5,2º,Atención Primaria de Salud III,OB,4
+upanama,6,1º,Psiquiatría,OB,6
+upanama,6,1º,"Medicina Interna IV (Geriatría, Oncología y Endocrinología)",OB,6
+upanama,6,1º,Cirugía II (Oftalmología y Otorrinolaringología),OB,5
+upanama,6,1º,Ortopedia y Traumatología,OB,4
+upanama,6,1º,Bioética,OB,1
+upanama,6,2º,Medicina de Urgencias,OB,4
+upanama,6,2º,Medicina Familiar y Comunitaria,OB,5
+upanama,6,2º,Radiología Correlativa,OB,3
+upanama,6,2º,Cirugía III (Neurocirugía y Urología),OB,6
+upanama,6,2º,"Medicina Preventiva y Social V (Economía, Planificación y Evaluación en Salud)",OB,3
+upanama,6,2º,Terapéutica,OB,3
+unsaac,1,1º,Matemática General,FG,4
+unsaac,1,1º,Lingüística y Comunicación Humana,FG,4
+unsaac,1,1º,Historia Crítica del Perú e Identidad Nacional,FG,3
+unsaac,1,1º,Ecología y Medio Ambiente,FG,3
+unsaac,1,1º,Biología Celular y Molecular,OB,4
+unsaac,1,1º,Análisis de la Situación de la Salud,OB,4
+unsaac,1,2º,Bioestadística General,OB,4
+unsaac,1,2º,Pensamiento Computacional e Inteligencia Artificial,FG,3
+unsaac,1,2º,Habilidades Sociales,FG,3
+unsaac,1,2º,Sociología Médica,OB,4
+unsaac,1,2º,Química General,OB,4
+unsaac,1,2º,Biofísica,OB,4
+unsaac,2,1º,Anatomía Humana,OB,12
+unsaac,2,1º,Histología Humana,OB,6
+unsaac,2,1º,Embriología,OB,3
+unsaac,2,1º,Instrucción Básica Médica,OB,2
+unsaac,2,1º,Idioma Extranjero,OP,3
+unsaac,2,2º,Fisiología Humana,OB,7
+unsaac,2,2º,Bioquímica,OB,5
+unsaac,2,2º,Microbiología,OB,4
+unsaac,2,2º,Parasitología,OB,4
+unsaac,2,2º,Epidemiología,OB,4
+unsaac,2,2º,Semiología General,OB,2
+unsaac,3,1º,"Semiología, Fisiopatología y Clínica Digestiva",OB,5
+unsaac,3,1º,"Semiología, Fisiopatología y Cardiología",OB,5
+unsaac,3,1º,"Semiología, Fisiopatología y Respiratoria",OB,5
+unsaac,3,1º,Psicología Médica,OB,4
+unsaac,3,1º,Farmacología (Básica),OB,7
+unsaac,3,2º,"Semiología, Fisiopatología y Clínica Neurológica",OB,5
+unsaac,3,2º,"Semiología, Fisiopatología y Clínica Endocrino",OB,4
+unsaac,3,2º,"Semiología, Fisiopatología y Clínica Locomotor",OB,5
+unsaac,3,2º,Psicopatología,OB,2
+unsaac,3,2º,Metodología de la Investigación,OB,3
+unsaac,3,2º,Medicina Física y Rehabilitación,OB,3
+unsaac,3,2º,Fundamentos de Atención Primaria de la Salud,OB,4
+unsaac,4,1º,"Semiología, Fisiopatología y Clínica Renal",OB,5
+unsaac,4,1º,"Semiología, Fisiopatología y Clínica de Hematología e Inmunología",OB,4
+unsaac,4,1º,Laboratorio Clínico,OB,3
+unsaac,4,1º,Salud e Interculturalidad,OB,3
+unsaac,4,1º,APS 1: Rotación Clínica I,OB,2
+unsaac,4,1º,Patología General,OB,4
+unsaac,4,1º,Psiquiatría,OB,5
+unsaac,4,2º,Diagnóstico por Imágenes,OB,3
+unsaac,4,2º,"Semiología, Fisiopatología y Clínica Dermatológica",OB,4
+unsaac,4,2º,Geriatría,OB,4
+unsaac,4,2º,APS 2: Rotación Clínica II,OB,3
+unsaac,4,2º,Enfermedades Infecciosas y Tropicales,OB,4
+unsaac,4,2º,Medicina Tradicional,OB,3
+unsaac,4,2º,Nutrición Médica,OB,3
+unsaac,4,2º,Informática y Medicina Basada en Evidencias,OP,2
+unsaac,5,1º,Ginecología,OB,6
+unsaac,5,1º,Obstetricia,OB,7
+unsaac,5,1º,Gestión de los Servicios de Salud,OB,4
+unsaac,5,1º,Ética Médica y Legislación Sanitaria,OB,3
+unsaac,5,1º,Técnicas Operatorias,OB,2
+unsaac,5,1º,Anestesia,OB,3
+unsaac,5,2º,Pediatría,OB,14
+unsaac,5,2º,Cultura y Deporte,OP,2
+unsaac,5,2º,Diseño de Tesis I,OB,2
+unsaac,5,2º,Medicina Legal,OB,4
+unsaac,5,2º,Emergencias Médicas,OB,2
+unsaac,5,2º,APS 3: Materno Infantil,OB,2
+unsaac,6,1º,Cirugía de Abdomen,OB,6
+unsaac,6,1º,Cirugía de Especialidades,OB,8
+unsaac,6,1º,Cirugía Traumatológica,OB,4
+unsaac,6,1º,Enfermedades Quirúrgicas,OB,3
+unsaac,6,1º,Diseño de Tesis II,OB,3
+unsaac,6,1º,Salud Ambiental y Desastres,OB,2
+unsaac,6,2º,Internado Rural,PE,20
+unsaac,7,1º,Internado de Medicina,PE,13
+unsaac,7,1º,Internado de Cirugía,PE,13
+unsaac,7,2º,Internado de Pediatría,PE,13
+unsaac,7,2º,Internado de Gineco-Obstetricia,PE,13
+unah,1,1º,Física Médica,OB,5
+unah,1,1º,Química Médica,OB,5
+unah,1,1º,Matemáticas,OB,3
+unah,1,1º,Inglés I,FG,4
+unah,1,1º,Filosofía,FG,4
+unah,1,1º,Español General,FG,4
+unah,1,2º,Biología Médica,OB,4
+unah,1,2º,Química Médica II,OB,5
+unah,1,2º,Ética,OB,5
+unah,1,2º,Inglés II,FG,4
+unah,1,2º,Sociología,FG,4
+unah,1,2º,Historia de Honduras,FG,4
+unah,2,1º,Biofísica,OB,4
+unah,2,1º,Arte o Deporte,FG,3
+unah,2,1º,Bioestadística,OB,5
+unah,2,1º,Inglés III,FG,4
+unah,2,1º,Educación Ambiental,FG,3
+unah,2,1º,Introducción a la Salud Pública,OB,6
+unah,2,2º,Anatomía Macroscópica,OB,7
+unah,2,2º,Embriología,OB,7
+unah,2,2º,Neuroanatomía,OB,7
+unah,2,2º,Anatomía Microscópica,OB,7
+unah,3,1º,Fisiología,OB,11
+unah,3,1º,Bioquímica,OB,7
+unah,3,1º,Psicología Médica,OB,6
+unah,3,1º,Salud Pública I,OB,6
+unah,3,2º,Microbiología,OB,8
+unah,3,2º,Genética,OB,5
+unah,3,2º,Servicio Social Formativo,OB,6
+unah,3,2º,Salud Pública II,OB,7
+unah,4,1º,Patología I,OB,7
+unah,4,1º,Farmacología I,OB,6
+unah,4,1º,Fisiopatología I,OB,6
+unah,4,1º,Introducción a la Clínica I,OB,8
+unah,4,2º,Patología II,OB,7
+unah,4,2º,Farmacología II,OB,6
+unah,4,2º,Fisiopatología II,OB,6
+unah,4,2º,Introducción a la Clínica II,OB,8
+unah,4,2º,Psicopatología,OB,3
+unah,5,,Cirugía I,OB,10
+unah,5,,Medicina I,OB,10
+unah,5,,Radiología,OB,2
+unah,5,,Técnicas y Procedimientos Médicos,OB,2
+unah,5,,Ginecología y Obstetricia I,OB,10
+unah,5,,Pediatría,OB,10
+unah,5,,Epidemiología,OB,4
+unah,5,,Psiquiatría,OB,6
+unah,5,,Salud Pública III,OB,11
+unah,6,,Clínica de Cirugía II,OB,10
+unah,6,,Urología,OB,3
+unah,6,,Clínica de Medicina II,OB,10
+unah,6,,Clínica de Ginecología y Obstetricia II,OB,10
+unah,6,,Clínica de Pediatría II,OB,10
+unah,6,,Oftalmología,OB,2
+unah,6,,Medicina Legal,OB,2
+unah,6,,Radiología II,OB,3
+unah,6,,Medicina Psicosomática,OB,2
+unah,6,,Higiene Mental,OB,2
+unah,6,,Neurología,OB,3
+unah,6,,Ortopedia,OB,3
+unah,6,,Dermatología,OB,3
+unah,6,,Salud Pública IV,OB,8
+unah,6,,Otorrinolaringología,OB,2

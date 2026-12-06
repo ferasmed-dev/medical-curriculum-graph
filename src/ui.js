@@ -2,7 +2,7 @@
 // deep links and language switching. The model (model.js) and layout (physics.js) are pure.
 import {
   TYPES, YEARS, GROUPS, R, defaultFilters, rowShare, aggregate, similarity, mostSimilar, buildGraph, radius,
-  isUniVisible, normalize, searchSubjects, groupMatches, yearLabel, parseLink, serializeLink,
+  isUniVisible, normalize, searchSubjects, groupMatches, yearLabel, parseLink, serializeLink, countryOf, discId,
 } from './model.js';
 import { step, DEFAULT_FORCES } from './physics.js';
 import { STRINGS, detectLang, numberFormat } from './i18n.js';
@@ -11,16 +11,16 @@ import { STRINGS, detectLang, numberFormat } from './i18n.js';
 const PALETTES = {
   dark: {
     groups: { basic: '#7aa2f7', methods: '#9ece6a', humanities: '#e0af68', clinical: '#bb9af7', systems: '#f7768e', senses: '#ff9e64', lifecycle: '#2ac3de', public: '#73daca', training: '#a9b1d6' },
-    types: { FB: '#7aa2f7', OB: '#bb9af7', OP: '#e0af68', PE: '#73daca', TFG: '#f7768e' },
+    types: { FB: '#7aa2f7', OB: '#bb9af7', OP: '#e0af68', PE: '#73daca', TFG: '#f7768e', FG: '#c0caf5' },
     regions: ['#7aa2f7', '#f7768e', '#9ece6a', '#e0af68', '#bb9af7', '#2ac3de', '#ff9e64', '#73daca', '#c0caf5', '#f4b8e4', '#a6da95', '#eed49f', '#8bd5ca', '#f5a97f', '#b7bdf8', '#ed8796', '#91d7e3'],
-    uni: '#dfe3ea', uniRing: '#0e1014', link: '#9aa3b5', simLit: '#c7b8ff', bg0: '#141824', bg1: '#0b0d11',
+    uni: '#dfe3ea', uniRing: '#0e1014', country: '#c7cede', link: '#9aa3b5', simLit: '#c7b8ff', bg0: '#141824', bg1: '#0b0d11',
     label: '#f1f3f7', labelUni: '#ffffff', labelSub: '#cfd5e2', labelDim: 'rgba(150,158,175,.35)', labelBg: 'rgba(11,13,17,', selected: '#ffffff',
   },
   light: {
     groups: { basic: '#3d6fd9', methods: '#4f9a2e', humanities: '#c07c12', clinical: '#7c4ddb', systems: '#d6455d', senses: '#e0702a', lifecycle: '#0f97b8', public: '#1f9e85', training: '#6b7280' },
-    types: { FB: '#3d6fd9', OB: '#7c4ddb', OP: '#c07c12', PE: '#1f9e85', TFG: '#d6455d' },
+    types: { FB: '#3d6fd9', OB: '#7c4ddb', OP: '#c07c12', PE: '#1f9e85', TFG: '#d6455d', FG: '#8a8fa3' },
     regions: ['#3d6fd9', '#d6455d', '#4f9a2e', '#c07c12', '#7c4ddb', '#0f97b8', '#e0702a', '#1f9e85', '#5864a8', '#c04fa0', '#3f8f5a', '#a8861a', '#2b8c8c', '#c8643a', '#6a5fd0', '#b8324f', '#2f7fb0'],
-    uni: '#2b2f38', uniRing: '#f4f5f8', link: '#7d8597', simLit: '#6d4fd8', bg0: '#fbfbfd', bg1: '#e9ebf1',
+    uni: '#2b2f38', uniRing: '#f4f5f8', country: '#3a4050', link: '#7d8597', simLit: '#6d4fd8', bg0: '#fbfbfd', bg1: '#e9ebf1',
     label: '#1b1e26', labelUni: '#0f1115', labelSub: '#3a4050', labelDim: 'rgba(90,98,115,.4)', labelBg: 'rgba(250,251,253,', selected: '#111318',
   },
 };
@@ -31,7 +31,7 @@ darkQuery.addEventListener('change', () => { P = darkQuery.matches ? PALETTES.da
 const PILL = PALETTES.dark.types;
 
 // ---------- state ----------
-let DATA, U, DISC;
+let DATA, U, DISC, C;
 let lang = 'es', T = STRINGS.es, fmt = numberFormat('es');
 const S = {
   view: 'network', filters: defaultFilters(), colour: 'plain', labels: true, weight: true,
@@ -48,6 +48,13 @@ const discName = (j) => DISC[j][lang];
 const regions = () => [...new Set(U.map((u) => u.region))].sort((a, b) => a.localeCompare(b, 'es'));
 const regionColour = (r) => P.regions[regions().indexOf(r) % P.regions.length];
 const uniVisible = (i) => isUniVisible(DATA, agg, S.filters, i);
+// Countries: each is its own graph, in its own credit unit (ECTS in Spain).
+const cOf = (i) => countryOf(DATA, i);
+const cName = (c) => C[c][lang];
+const unitOf = (c) => C[c].unit[lang];
+const uUnit = (i) => unitOf(cOf(i));
+const groupOfUni = () => U.map((u) => u.country || 0);
+const dId = (j, c) => discId(j, c);
 
 // ---------- canvas ----------
 const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
@@ -65,16 +72,19 @@ function kick(a) { alpha = Math.max(alpha, a); }
 // ---------- graph ----------
 function rebuild() {
   agg = aggregate(DATA, S.filters);
-  sims = similarity(agg.uniVec, agg.uniTot);
+  sims = similarity(agg.uniVec, agg.uniTot, groupOfUni());
   const g = buildGraph(DATA, agg, sims, S.filters, { view: S.view, expanded: S.expanded });
   const maxDisc = Math.max(1, ...g.nodes.filter((n) => n.type === 'disc').map((n) => n.val));
+  const anchor = anchors(g.nodes);
   for (const n of g.nodes) {
+    const A = anchor.get(n.c) || { x: 0, y: 0 };
+    n.ax = A.x; n.ay = A.y;
     const p = pos.get(n.id);
     if (p) Object.assign(n, p);
     else {
       const parent = n.type === 'subj' ? pos.get('u' + DATA.rows[n.i][R.UNI]) : null;
-      const a = Math.random() * 6.283, rr = parent ? 40 : 150 + Math.random() * 250;
-      n.x = (parent ? parent.x : 0) + Math.cos(a) * rr; n.y = (parent ? parent.y : 0) + Math.sin(a) * rr; n.vx = n.vy = 0;
+      const a = Math.random() * 6.283, rr = parent ? 40 : (150 + Math.random() * 250) * A.s;
+      n.x = (parent ? parent.x : A.x) + Math.cos(a) * rr; n.y = (parent ? parent.y : A.y) + Math.sin(a) * rr; n.vx = n.vy = 0;
     }
     n.r0 = radius(n, S.view, maxDisc);
     n.r = n.r0 * S.size;
@@ -90,11 +100,33 @@ function rebuild() {
   refreshPanel();
   writeLink();
 }
+/**
+ * Where each country's graph sits: Spain (the largest) in the centre, the others on a ring around it,
+ * far enough apart that no two graphs touch. `s` scales the scatter of new nodes to the graph's size.
+ */
+function anchors(ns) {
+  const count = new Map();
+  for (const n of ns) count.set(n.c, (count.get(n.c) || 0) + 1);
+  const cs = [...count.keys()].sort((a, b) => a - b), out = new Map();
+  const size = (c) => Math.max(0.45, Math.sqrt(count.get(c) / 90));
+  if (cs.length === 1) { out.set(cs[0], { x: 0, y: 0, s: size(cs[0]) }); return out; }
+  const centre = cs[0], ring = cs.slice(1);
+  out.set(centre, { x: 0, y: 0, s: size(centre) });
+  // Each graph settles within about 200 units of its anchor; leave a clear gap between neighbours.
+  const R0 = 230 * size(centre) + 260 + 25 * ring.length;
+  ring.forEach((c, k) => {
+    const a = -Math.PI / 2 + (k * 2 * Math.PI) / ring.length;
+    const wide = W >= H; // stretch the ring to the screen: wider on desktop, taller on a phone
+    out.set(c, { x: Math.cos(a) * R0 * (wide ? 1.25 : 0.85), y: Math.sin(a) * R0 * (wide ? 1 : 1.35), s: size(c) });
+  });
+  return out;
+}
 function label(n) {
   if (n.type === 'uni') return U[n.i].short;
   if (n.type === 'disc') return discName(n.i);
   return DATA.rows[n.i][R.NAME];
 }
+const discTitle = (n) => discName(n.i) + (C.length > 1 ? ' · ' + cName(n.c) : '');
 function nodeColour(n) {
   if (n.type === 'uni') return S.colour === 'region' ? regionColour(U[n.i].region) : P.uni;
   if (n.type === 'disc') return P.groups[DISC[n.i].group];
@@ -136,7 +168,7 @@ function draw() {
     if (l.kind === 'sim') { a = 0.15 + 0.6 * l.wn; w = 0.6 + 2.4 * l.wn; }
     else if (l.kind === 'subject') { a = 0.35; w = 0.8; col = nodeColour(l.b); }
     else if (l.kind === 'ghost') { a = 0.06; w = 0.5; }
-    else { const t = l.w / maxW; a = 0.08 + 0.32 * t; w = S.weight ? 0.4 + 3.2 * t : 0.7; }
+    else { const t = l.rel ?? l.w / maxW; a = 0.08 + 0.32 * t; w = S.weight ? 0.4 + 3.2 * t : 0.7; }
     if (F) {
       if (on) { a = Math.min(0.95, a * 2.2 + 0.25); col = l.kind === 'sim' ? P.simLit : l.b.type === 'disc' ? nodeColour(l.b) : col; }
       else a *= dimA * 0.5;
@@ -160,7 +192,7 @@ function draw() {
   // labels in screen space, highest priority first, skipping overlaps
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  const placed = [];
+  const placed = countryTitles();
   const order = nodes.map((n) => [n, priority(n, F, centre)]).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]);
   for (const [n] of order) {
     const sx = n.x * view.k + view.x, sy = n.y * view.k + view.y + n.r * view.k + 3;
@@ -178,6 +210,37 @@ function draw() {
     ctx.fillStyle = lit ? (n.type === 'disc' ? P.label : n.type === 'uni' ? P.labelUni : P.labelSub) : P.labelDim;
     ctx.fillText(text, sx, sy);
   }
+}
+/** One title above each country's graph (name and credit unit). Returns their boxes so labels avoid them. */
+function countryTitles() {
+  const boxes = [], box = new Map();
+  for (const n of nodes) {
+    if (n.type === 'subj') continue;
+    const b = box.get(n.c) || { x0: 1e9, x1: -1e9, y0: 1e9 };
+    b.x0 = Math.min(b.x0, n.x); b.x1 = Math.max(b.x1, n.x); b.y0 = Math.min(b.y0, n.y - n.r);
+    box.set(n.c, b);
+  }
+  if (box.size < 2 && !(box.size === 1 && !box.has(0))) return boxes;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  for (const [c, b] of box) {
+    const sx = ((b.x0 + b.x1) / 2) * view.k + view.x, sy = b.y0 * view.k + view.y - 14;
+    if (sx < -200 || sx > W + 200 || sy < -40 || sy > H + 60) continue;
+    const title = cName(c), sub = unitOf(c);
+    ctx.font = '700 16px "Space Grotesk",ui-sans-serif,system-ui,sans-serif';
+    const tw = ctx.measureText(title).width;
+    ctx.font = '500 11.5px ui-sans-serif,system-ui,sans-serif';
+    const uw = ctx.measureText(sub).width;
+    const w = tw + uw + 22;
+    ctx.fillStyle = P.labelBg + '0.78)'; ctx.fillRect(sx - w / 2, sy - 22, w, 25);
+    ctx.font = '700 16px "Space Grotesk",ui-sans-serif,system-ui,sans-serif'; ctx.fillStyle = P.country; ctx.textAlign = 'left';
+    ctx.fillText(title, sx - w / 2 + 6, sy);
+    ctx.font = '500 11.5px ui-sans-serif,system-ui,sans-serif'; ctx.fillStyle = P.labelSub;
+    ctx.fillText(sub, sx - w / 2 + 14 + tw, sy - 1);
+    ctx.textAlign = 'center';
+    boxes.push({ x: sx - w / 2, y: sy - 22, w, h: 25 });
+  }
+  ctx.textBaseline = 'top';
+  return boxes;
 }
 function priority(n, F, centre) {
   if (n.id === centre) return 100;
@@ -280,7 +343,8 @@ function fit(anim) {
   if (!nodes.length) return;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const n of nodes) { x0 = Math.min(x0, n.x - n.r); y0 = Math.min(y0, n.y - n.r); x1 = Math.max(x1, n.x + n.r); y1 = Math.max(y1, n.y + n.r); }
-  const padT = W < 720 ? 120 : 90, padB = W < 720 ? 70 : 80, aw = W - 40 - panelWidth(), ah = H - padT - padB;
+  const titles = new Set(nodes.map((n) => n.c)).size > 1 ? 34 : 0; // room for the country titles
+  const padT = (W < 720 ? 120 : 90) + titles, padB = W < 720 ? 70 : 80, aw = W - 40 - panelWidth(), ah = H - padT - padB;
   const k = Math.max(0.2, Math.min(2.2, Math.min(aw / (x1 - x0 || 1), ah / (y1 - y0 || 1))));
   const target = { k, x: 20 + aw / 2 - ((x0 + x1) / 2) * k, y: padT + ah / 2 - ((y0 + y1) / 2) * k };
   if (anim) animateView(target, 450); else Object.assign(view, target);
@@ -296,14 +360,15 @@ function centreOn(id) {
 const tip = $('tip');
 function showTip(n, x, y) {
   let h;
-  if (n.type === 'uni') h = `<b>${esc(U[n.i].name)}</b><span>${esc(T.tooltipUni(U[n.i].region, fmt(agg.uniTot[n.i])))}</span>`;
-  else if (n.type === 'disc') h = `<b>${esc(discName(n.i))}</b><span>${esc(T.tooltipDisc(T.groups[DISC[n.i].group], adj.get(n.id).size, fmt(agg.discTot[n.i])))}</span>`;
-  else { const r = DATA.rows[n.i]; h = `<b>${esc(r[R.NAME])}</b><span>${esc(U[r[R.UNI]].short)} · ${yearLabel(r[R.YEARS])} · ${r[R.TYPE]} · ${fmt(r[R.ECTS])} ECTS</span>`; }
+  if (n.type === 'uni') h = `<b>${esc(U[n.i].name)}</b><span>${esc(T.tooltipUni(regionLine(n.i), fmt(agg.uniTot[n.i]), uUnit(n.i)))}</span>`;
+  else if (n.type === 'disc') h = `<b>${esc(discTitle(n))}</b><span>${esc(T.tooltipDisc(T.groups[DISC[n.i].group], adj.get(n.id).size, fmt(n.val), unitOf(n.c)))}</span>`;
+  else { const r = DATA.rows[n.i]; h = `<b>${esc(r[R.NAME])}</b><span>${esc(U[r[R.UNI]].short)} · ${yearLabel(r[R.YEARS])} · ${r[R.TYPE]} · ${fmt(r[R.ECTS])} ${esc(uUnit(r[R.UNI]))}</span>`; }
   tip.innerHTML = h; tip.style.display = 'block';
   tip.style.left = Math.min(W - tip.offsetWidth - 8, x + 14) + 'px';
   tip.style.top = Math.min(H - tip.offsetHeight - 8, y + 14) + 'px';
 }
 function hideTip() { tip.style.display = 'none'; }
+const regionLine = (i) => (cOf(i) ? `${U[i].region}, ${cName(cOf(i))}` : U[i].region);
 
 // ---------- selection and detail panel ----------
 const panel = $('panel'), pBody = $('pBody');
@@ -329,39 +394,44 @@ function openPanel(id, keepScroll) {
   if (n.type === 'uni') {
     const u = U[n.i], tp = agg.uniType[n.i], tot = agg.uniTot[n.i];
     kind.innerHTML = `<i style="background:${nodeColour(n)}"></i>${esc(T.faculty)}`;
-    title.textContent = u.name; sub.textContent = `${u.region} · ${u.campus}`;
+    title.textContent = u.name; sub.textContent = `${regionLine(n.i)} · ${u.campus}`;
+    const un = uUnit(n.i);
     const nSubj = DATA.rows.filter((r) => r[R.UNI] === n.i && rowShare(r, S.filters) > 0).length;
     const nDisc = agg.uniVec[n.i].filter((w) => w > 0.01).length;
-    html += `<div class="kpis"><div class="kpi"><b>${fmt(tot)}</b><span>${T.ectsFiltered}</span></div><div class="kpi"><b>${nSubj}</b><span>${T.subjects}</span></div><div class="kpi"><b>${nDisc}</b><span>${T.disciplines}</span></div></div>`;
+    html += `<div class="kpis"><div class="kpi"><b>${fmt(tot)}</b><span>${esc(T.ectsFiltered(un))}</span></div><div class="kpi"><b>${nSubj}</b><span>${T.subjects}</span></div><div class="kpi"><b>${nDisc}</b><span>${T.disciplines}</span></div></div>`;
     html += `<h3>${T.creditsByType}</h3>` + stackBar(tp, tot);
     html += `<div style="margin-top:12px"><button class="btn" data-act="expand">${S.expanded.has(n.i) ? T.collapse : T.expand}</button><a class="btn" href="${safeUrl(u.url)}" target="_blank" rel="noopener">${T.source}</a></div>`;
     if (u.notes[lang]) html += `<div class="note">${esc(u.notes[lang])}</div>`;
     html += `<p class="small-note">${T.version}: ${esc(u.version[lang])}</p>`;
-    const sim = mostSimilar(sims, n.i, uniVisible, 5);
-    html += `<h3>${T.similarPlans}</h3><div class="bars">` + sim.map(([j, s]) => barRow(U[j].short, Math.max(0, s) * 100, 100, P.simLit, String(Math.round(s * 100)), 'u' + j)).join('') + `</div><p class="small-note">${T.affinityNote}</p>`;
+    // Centred similarity needs a few plans to compare: with two, they are always each other's opposite.
+    const peers = U.filter((_, j) => cOf(j) === cOf(n.i) && uniVisible(j)).length;
+    const sim = peers >= 3 ? mostSimilar(sims, n.i, uniVisible, 5, groupOfUni()) : [];
+    if (sim.length) html += `<h3>${T.similarPlans}</h3><div class="bars">` + sim.map(([j, s]) => barRow(U[j].short, Math.max(0, s) * 100, 100, P.simLit, String(Math.round(s * 100)), 'u' + j)).join('') + `</div><p class="small-note">${T.affinityNote}</p>`;
+    else if (C.length > 1) html += `<p class="small-note">${esc(T.ownGraph)}</p>`;
     const top = agg.uniVec[n.i].map((w, j) => [j, w]).filter((x) => x[1] > 0.01).sort((a, b) => b[1] - a[1]);
     const mx = top.length ? top[0][1] : 1;
-    const row = ([j, w]) => barRow(discName(j), w, mx, P.groups[DISC[j].group], fmt(w), 'd' + j);
-    html += `<h3>${T.weightByDiscipline}</h3><div class="bars">` + top.slice(0, 14).map(row).join('') + '</div>';
+    const row = ([j, w]) => barRow(discName(j), w, mx, P.groups[DISC[j].group], fmt(w), dId(j, cOf(n.i)));
+    html += `<h3>${esc(T.weightByDiscipline(un))}</h3><div class="bars">` + top.slice(0, 14).map(row).join('') + '</div>';
     if (top.length > 14) html += `<details><summary>${T.showRest(top.length - 14)}</summary><div class="bars">` + top.slice(14).map(row).join('') + '</div></details>';
-    html += `<h3>${T.studyPlan}</h3>` + subjectsByYear(DATA.rows.filter((r) => r[R.UNI] === n.i));
+    html += `<h3>${T.studyPlan}</h3>` + subjectsByYear(DATA.rows.filter((r) => r[R.UNI] === n.i), un);
   } else if (n.type === 'disc') {
     const d = DISC[n.i], c = P.groups[d.group];
     kind.innerHTML = `<i style="background:${c}"></i>${esc(T.discipline)} · ${esc(T.groups[d.group])}`;
-    title.textContent = discName(n.i);
-    const list = U.map((_, i) => [i, agg.uniVec[i][n.i]]).filter(([i, w]) => w > 0.01 && uniVisible(i)).sort((a, b) => b[1] - a[1]);
-    const nUni = U.filter((_, i) => uniVisible(i)).length;
+    title.textContent = discTitle(n);
+    const inC = (i) => cOf(i) === n.c && uniVisible(i), un = unitOf(n.c);
+    const list = U.map((_, i) => [i, agg.uniVec[i][n.i]]).filter(([i, w]) => w > 0.01 && inC(i)).sort((a, b) => b[1] - a[1]);
+    const nUni = U.filter((_, i) => inC(i)).length;
     const mean = list.reduce((a, b) => a + b[1], 0) / (list.length || 1);
     sub.textContent = T.presentIn(list.length, nUni);
-    html += `<div class="kpis"><div class="kpi"><b>${list.length}</b><span>${T.faculties}</span></div><div class="kpi"><b>${fmt(mean)}</b><span>${T.meanEcts}</span></div><div class="kpi"><b>${list.length ? fmt(list[0][1]) : '—'}</b><span>${T.max}</span></div></div>`;
+    html += `<div class="kpis"><div class="kpi"><b>${list.length}</b><span>${T.faculties}</span></div><div class="kpi"><b>${fmt(mean)}</b><span>${esc(T.meanEcts(un))}</span></div><div class="kpi"><b>${list.length ? fmt(list[0][1]) : '—'}</b><span>${T.max}</span></div></div>`;
     const mx = list.length ? list[0][1] : 1;
-    html += `<h3>${T.ectsByFaculty}</h3><div class="bars">` + list.map(([i, w]) => barRow(U[i].short, w, mx, c, fmt(w), 'u' + i)).join('') + '</div>';
-    const missing = U.map((_, i) => i).filter((i) => uniVisible(i) && !(agg.uniVec[i][n.i] > 0.01));
+    html += `<h3>${esc(T.ectsByFaculty(un))}</h3><div class="bars">` + list.map(([i, w]) => barRow(U[i].short, w, mx, c, fmt(w), 'u' + i)).join('') + '</div>';
+    const missing = U.map((_, i) => i).filter((i) => inC(i) && !(agg.uniVec[i][n.i] > 0.01));
     if (missing.length) html += `<h3>${T.noSubject}</h3><p style="font-size:12.5px;color:var(--muted);margin:0">${missing.map((i) => esc(U[i].short)).join(' · ')}</p><p class="small-note">${T.noSubjectNote}</p>`;
     html += `<h3>${T.includedSubjects}</h3>`;
     const byU = new Map();
     DATA.rows.forEach((r) => {
-      if (r[R.DISC].includes(n.i) && rowShare(r, S.filters) > 0 && uniVisible(r[R.UNI])) {
+      if (r[R.DISC].includes(n.i) && rowShare(r, S.filters) > 0 && inC(r[R.UNI])) {
         if (!byU.has(r[R.UNI])) byU.set(r[R.UNI], []);
         byU.get(r[R.UNI]).push(r);
       }
@@ -373,12 +443,12 @@ function openPanel(id, keepScroll) {
     const r = DATA.rows[n.i];
     kind.innerHTML = `<i style="background:${P.types[r[R.TYPE]]}"></i>${esc(T.subject)} · ${esc(T.types[r[R.TYPE]])}`;
     title.textContent = r[R.NAME]; sub.textContent = U[r[R.UNI]].name;
-    html += `<div class="kpis"><div class="kpi"><b>${fmt(r[R.ECTS])}</b><span>ECTS</span></div><div class="kpi"><b>${yearLabel(r[R.YEARS])}</b><span>${T.yearShort}</span></div><div class="kpi"><b>${esc(r[R.SEM] || '—')}</b><span>${T.semester}</span></div></div>`;
+    html += `<div class="kpis"><div class="kpi"><b>${fmt(r[R.ECTS])}</b><span>${esc(uUnit(r[R.UNI]))}</span></div><div class="kpi"><b>${yearLabel(r[R.YEARS])}</b><span>${T.yearShort}</span></div><div class="kpi"><b>${esc(r[R.SEM] || '—')}</b><span>${T.semester}</span></div></div>`;
     const part = r[R.ECTS] / r[R.DISC].length;
-    html += `<h3>${T.disciplines}</h3><div class="bars">` + r[R.DISC].map((d) => barRow(discName(d), part, r[R.ECTS], P.groups[DISC[d].group], fmt(part), 'd' + d)).join('') + '</div>';
+    html += `<h3>${T.disciplines}</h3><div class="bars">` + r[R.DISC].map((d) => barRow(discName(d), part, r[R.ECTS], P.groups[DISC[d].group], fmt(part), dId(d, cOf(r[R.UNI])))).join('') + '</div>';
     html += `<div style="margin-top:12px"><button class="btn" data-go="u${r[R.UNI]}">${T.viewFaculty}</button></div>`;
     const d0 = r[R.DISC][0];
-    const others = DATA.rows.filter((x) => x !== r && x[R.DISC].includes(d0) && x[R.UNI] !== r[R.UNI] && x[R.TYPE] === r[R.TYPE]).slice(0, 40);
+    const others = DATA.rows.filter((x) => x !== r && x[R.DISC].includes(d0) && x[R.UNI] !== r[R.UNI] && x[R.TYPE] === r[R.TYPE] && cOf(x[R.UNI]) === cOf(r[R.UNI])).slice(0, 40);
     if (others.length) html += `<h3>${T.equivalents}</h3>` + others.map((x) => subjectRow(x, 'uni')).join('');
   }
   pBody.innerHTML = html;
@@ -410,7 +480,7 @@ function subjectRow(r, extra) {
   const off = rowShare(r, S.filters) ? '' : ' off';
   return `<div class="subj${off}"><span class="pill" style="background:${PILL[r[R.TYPE]]}" title="${esc(T.types[r[R.TYPE]])}">${r[R.TYPE]}</span><span>${esc(r[R.NAME])}${meta ? `<small>${meta}</small>` : ''}</span><span class="e">${fmt(r[R.ECTS])}</span></div>`;
 }
-function subjectsByYear(rows) {
+function subjectsByYear(rows, unit = 'ECTS') {
   const groups = new Map();
   for (const r of rows) {
     const ys = r[R.YEARS];
@@ -422,7 +492,7 @@ function subjectsByYear(rows) {
   return keys.map((k) => {
     const rs = groups.get(k), t = rs.reduce((a, r) => a + r[R.ECTS], 0);
     const head = k === '*' ? T.severalYears : T.yearHeading(k);
-    return `<div class="curso"><div><span>${esc(head)}</span><span>${fmt(t)} ECTS</span></div>` + rs.map((r) => subjectRow(r)).join('') + '</div>';
+    return `<div class="curso"><div><span>${esc(head)}</span><span>${fmt(t)} ${esc(unit)}</span></div>` + rs.map((r) => subjectRow(r)).join('') + '</div>';
   }).join('');
 }
 
@@ -433,10 +503,10 @@ q.addEventListener('input', () => {
   const t = normalize(q.value.trim());
   if (t.length < 2) { hideSugg(); return; }
   items = [];
-  nodes.filter((n) => n.type !== 'subj' && normalize(label(n) + ' ' + (n.type === 'uni' ? U[n.i].name + ' ' + U[n.i].region : DISC[n.i].es + ' ' + DISC[n.i].en)).includes(t))
+  nodes.filter((n) => n.type !== 'subj' && normalize(label(n) + ' ' + (n.type === 'uni' ? U[n.i].name + ' ' + U[n.i].region + ' ' + C[n.c].es + ' ' + C[n.c].en : DISC[n.i].es + ' ' + DISC[n.i].en)).includes(t))
     .sort((a, b) => (normalize(label(b)).includes(t) - normalize(label(a)).includes(t)) || (a.type === 'uni' ? -1 : 1))
-    .slice(0, 8)
-    .forEach((n) => items.push({ kind: 'node', id: n.id, label: n.type === 'uni' ? U[n.i].name : label(n), c: nodeColour(n), meta: n.type === 'uni' ? T.faculty : T.discipline }));
+    .slice(0, 10)
+    .forEach((n) => items.push({ kind: 'node', id: n.id, label: n.type === 'uni' ? U[n.i].name : discTitle(n), c: nodeColour(n), meta: n.type === 'uni' ? T.faculty + (C.length > 1 ? ' · ' + cName(n.c) : '') : T.discipline }));
   const m = searchSubjects(DATA, q.value);
   if (m.length) items.push({ kind: 'subjects', label: T.subjectsContaining(q.value.trim()), meta: T.inFaculties(m.length, new Set(m.map(([r]) => r[R.UNI])).size), c: P.types.OP });
   idx = -1;
@@ -469,16 +539,21 @@ function runQuery(term, keepScroll) {
   const matches = searchSubjects(DATA, term);
   if (!matches.length) return;
   const ns = new Set();
-  for (const [r] of matches) { ns.add('u' + r[R.UNI]); r[R.DISC].forEach((d) => ns.add('d' + d)); }
+  for (const [r] of matches) { ns.add('u' + r[R.UNI]); r[R.DISC].forEach((d) => ns.add(dId(d, cOf(r[R.UNI])))); }
   S.selected = null; S.query = { nodes: ns, term };
   const st = keepScroll ? pBody.scrollTop : 0;
   panel.classList.add('on');
   $('pKind').innerHTML = `<i style="background:${P.types.OP}"></i>${esc(T.search)}`;
   $('pTitle').textContent = lang === 'en' ? `“${term}”` : `«${term}»`;
-  const groups = groupMatches(matches);
+  const groups = groupMatches(matches).sort((a, b) => cOf(a.u) - cOf(b.u) || b.ects - a.ects);
   $('pSub').textContent = T.matchSummary(matches.length, groups.length);
-  const mx = groups.length ? groups[0].ects : 1;
-  let html = `<h3>${T.ectsByFaculty}</h3><div class="bars">` + groups.map((g) => barRow(U[g.u].short, g.ects, mx, P.types.OP, fmt(g.ects), 'u' + g.u)).join('') + `</div><h3>${T.subjects}</h3>`;
+  // One block of bars per country: credits are only comparable within a country.
+  let html = '';
+  for (const c of [...new Set(groups.map((g) => cOf(g.u)))]) {
+    const gs = groups.filter((g) => cOf(g.u) === c), mx = gs[0].ects;
+    html += `<h3>${esc(T.ectsByFaculty(unitOf(c)))}${C.length > 1 ? ' · ' + esc(cName(c)) : ''}</h3><div class="bars">` + gs.map((g) => barRow(U[g.u].short, g.ects, mx, P.types.OP, fmt(g.ects), 'u' + g.u)).join('') + '</div>';
+  }
+  html += `<h3>${T.subjects}</h3>`;
   for (const g of groups) html += `<details open><summary>${esc(U[g.u].short)}</summary>` + g.rows.map((r) => subjectRow(r, 'year')).join('') + '</details>';
   pBody.innerHTML = html; pBody.scrollTop = st;
   $('welcome').style.opacity = 0;
@@ -540,10 +615,11 @@ const legend = $('legend'), legendItems = $('legendItems');
 function renderLegend() {
   let h = '';
   const showRegions = S.colour === 'region' || S.view === 'similarity';
+  if (C.length > 1) h += C.map((c, k) => `<button data-k="${k}" class="${S.filters.hiddenCountries.has(k) ? 'off' : ''}" aria-pressed="${!S.filters.hiddenCountries.has(k)}"><i style="background:${P.country}"></i>${esc(c[lang])}</button>`).join('') + `<span class="lsub">${esc(S.view === 'network' ? T.areasLegend : T.regionsLegend)}</span>`;
   if (S.view === 'network') h += GROUPS.map((g) => `<button data-g="${g}" class="${S.filters.hiddenGroups.has(g) ? 'off' : ''}" aria-pressed="${!S.filters.hiddenGroups.has(g)}"><i style="background:${P.groups[g]}"></i>${esc(T.groups[g])}</button>`).join('');
   if (showRegions) h += regions().map((r) => `<button data-r="${esc(r)}" class="${S.filters.hiddenRegions.has(r) ? 'off' : ''}" aria-pressed="${!S.filters.hiddenRegions.has(r)}"><i style="background:${S.colour === 'region' ? regionColour(r) : P.uni}"></i>${esc(r)}</button>`).join('');
   else h += `<button disabled><i style="background:${P.uni};box-shadow:inset 0 0 0 2px ${P.uniRing}"></i>${esc(T.faculty)}</button>`;
-  $('legendTitle').textContent = S.view === 'network' ? T.areasLegend : T.regionsLegend;
+  $('legendTitle').textContent = C.length > 1 ? T.countriesLegend : S.view === 'network' ? T.areasLegend : T.regionsLegend;
   legendItems.innerHTML = h;
   $('legendTog').textContent = legend.classList.contains('collapsed') ? T.show : T.hide;
 }
@@ -553,6 +629,12 @@ legendItems.onclick = (e) => {
   const f = S.filters;
   if (b.dataset.g) f.hiddenGroups.has(b.dataset.g) ? f.hiddenGroups.delete(b.dataset.g) : f.hiddenGroups.add(b.dataset.g);
   if (b.dataset.r) f.hiddenRegions.has(b.dataset.r) ? f.hiddenRegions.delete(b.dataset.r) : f.hiddenRegions.add(b.dataset.r);
+  if (b.dataset.k) {
+    const k = +b.dataset.k, vis = C.map((_, i) => i).filter((i) => !f.hiddenCountries.has(i));
+    if (f.hiddenCountries.has(k)) f.hiddenCountries.delete(k);
+    else if (vis.length > 1) f.hiddenCountries.add(k);
+    rebuild(); setTimeout(() => fit(true), 700); return;
+  }
   rebuild();
 };
 $('legendTog').onclick = () => {
@@ -563,9 +645,9 @@ $('legendTog').onclick = () => {
 
 function updateStats() {
   const nu = nodes.filter((n) => n.type === 'uni').length, nd = nodes.filter((n) => n.type === 'disc').length;
-  const tot = agg.uniTot.reduce((a, b, i) => a + (uniVisible(i) ? b : 0), 0);
-  $('stats').textContent = T.stats(nu, nd, links.filter((l) => l.kind !== 'ghost').length, fmt(tot));
-  cv.setAttribute('aria-label', T.canvasLabel + '. ' + T.stats(nu, nd, links.length, fmt(tot)));
+  const nc = new Set(nodes.filter((n) => n.type === 'uni').map((n) => n.c)).size;
+  $('stats').textContent = T.stats(nu, nd, links.filter((l) => l.kind !== 'ghost').length, nc);
+  cv.setAttribute('aria-label', T.canvasLabel + '. ' + T.stats(nu, nd, links.length, nc));
 }
 
 // ---------- data table (accessible view of the graph) ----------
@@ -581,14 +663,14 @@ function renderTable() {
   if (!$('tablePanel').classList.contains('on') || !agg) return;
   let cols, rows;
   if (tableTab === 'unis') {
-    cols = [['name', T.colFaculty, 'l'], ['region', T.colRegion, 'l'], ...TYPES.map((t) => [t, t, '']), ['total', T.colTotal, '']];
-    rows = U.map((u, i) => ({ id: 'u' + i, name: u.short, region: u.region, ...agg.uniType[i], total: agg.uniTot[i] })).filter((r) => uniVisible(+r.id.slice(1)));
+    cols = [['name', T.colFaculty, 'l'], ['country', T.colCountry, 'l'], ['region', T.colRegion, 'l'], ...TYPES.map((t) => [t, t, '']), ['total', T.colTotal, ''], ['unit', T.colUnit, 'l']];
+    rows = U.map((u, i) => ({ id: 'u' + i, name: u.short, country: cName(cOf(i)), region: u.region, ...agg.uniType[i], total: agg.uniTot[i], unit: uUnit(i) })).filter((r) => uniVisible(+r.id.slice(1)));
   } else {
-    cols = [['name', T.colDiscipline, 'l'], ['area', T.colArea, 'l'], ['n', T.colFaculties, ''], ['mean', T.colMean, ''], ['min', T.colMin, ''], ['max', T.colMax, '']];
-    rows = DISC.map((d, j) => {
-      const ws = U.map((_, i) => agg.uniVec[i][j]).filter((w, i) => w > 0.01 && uniVisible(i));
-      return { id: 'd' + j, name: discName(j), area: T.groups[d.group], n: ws.length, mean: ws.length ? ws.reduce((a, b) => a + b, 0) / ws.length : 0, min: ws.length ? Math.min(...ws) : 0, max: ws.length ? Math.max(...ws) : 0 };
-    }).filter((r) => r.n > 0);
+    cols = [['name', T.colDiscipline, 'l'], ['country', T.colCountry, 'l'], ['area', T.colArea, 'l'], ['n', T.colFaculties, ''], ['mean', T.colMean, ''], ['min', T.colMin, ''], ['max', T.colMax, ''], ['unit', T.colUnit, 'l']];
+    rows = C.flatMap((_, c) => DISC.map((d, j) => {
+      const ws = U.map((_, i) => (cOf(i) === c && uniVisible(i) ? agg.uniVec[i][j] : 0)).filter((w) => w > 0.01);
+      return { id: dId(j, c), name: discName(j), country: cName(c), area: T.groups[d.group], n: ws.length, mean: ws.length ? ws.reduce((a, b) => a + b, 0) / ws.length : 0, min: ws.length ? Math.min(...ws) : 0, max: ws.length ? Math.max(...ws) : 0, unit: unitOf(c) };
+    })).filter((r) => r.n > 0);
   }
   if (sortKey) rows.sort((a, b) => (typeof a[sortKey] === 'string' ? a[sortKey].localeCompare(b[sortKey], lang) : a[sortKey] - b[sortKey]) * sortDir);
   const cell = (r, [k, , cls]) => {
@@ -600,7 +682,7 @@ function renderTable() {
 }
 $('tBody').addEventListener('click', (e) => {
   const th = e.target.closest('th');
-  if (th) { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (['name', 'region', 'area'].includes(k) ? 1 : -1); sortKey = k; renderTable(); return; }
+  if (th) { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (['name', 'region', 'area', 'country', 'unit'].includes(k) ? 1 : -1); sortKey = k; renderTable(); return; }
   const go = e.target.closest('[data-go]');
   if (go && byId.has(go.dataset.go)) {
     togglePanel($('tableBtn'), $('tablePanel'), false);
@@ -647,6 +729,7 @@ async function start() {
     $('welcome').textContent = T.loadError; return;
   }
   U = DATA.universities; DISC = DATA.disciplines;
+  C = DATA.countries || [{ key: 'es', es: 'España', en: 'Spain', unit: { es: 'ECTS', en: 'ECTS' } }];
   const link = parseLink(location.search, DATA);
   S.view = link.view; S.filters.years = link.years; S.filters.types = link.types; S.expanded = link.expanded;
   [...$('mode').children].forEach((x) => { x.classList.toggle('on', x.dataset.m === S.view); x.setAttribute('aria-pressed', x.dataset.m === S.view); });

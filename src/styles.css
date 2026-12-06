@@ -77,6 +77,7 @@ canvas { display: block; width: 100%; height: 100%; }
 .legend .items { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .legend .items button { background: none; border: 0; font-size: 12.5px; display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
 .legend .items button.off { opacity: .35; text-decoration: line-through; }
+.legend .items .lsub { flex-basis: 100%; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
 .legend .items button:disabled { cursor: default; }
 .legend i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .legend .tog { color: var(--muted); cursor: pointer; background: none; border: 0; font-size: 11px; padding: 0; text-transform: uppercase; letter-spacing: .08em; }

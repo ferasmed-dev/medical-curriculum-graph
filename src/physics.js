@@ -1,5 +1,7 @@
 // Force-directed layout: pairwise repulsion, springs along links, gravity to the centre, collision.
-// Works on plain objects {x, y, vx, vy, r, type}; links are {a, b, w, wn?, kind}. No DOM.
+// Works on plain objects {x, y, vx, vy, r, type, c?, ax?, ay?}; links are {a, b, w, wn?, rel?, kind}. No DOM.
+// Nodes of different countries (c) do not push each other, and gravity pulls each node to its own
+// country's anchor (ax, ay), so every country stays a separate graph on the same canvas.
 
 export const DEFAULT_FORCES = { repulsion: 1100, distance: 110, strength: 0.35, gravity: 0.25 };
 
@@ -14,6 +16,7 @@ export function step(nodes, links, alpha, forces = DEFAULT_FORCES, fixed = null,
     const a = nodes[i];
     for (let j = i + 1; j < n; j++) {
       const b = nodes[j];
+      if (a.c !== b.c) continue;
       let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
       if (d2 < 1) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = dx * dx + dy * dy + 0.01; }
       if (d2 > 360000) continue;
@@ -38,7 +41,7 @@ export function step(nodes, links, alpha, forces = DEFAULT_FORCES, fixed = null,
     a.vx += dx; a.vy += dy; b.vx -= dx; b.vy -= dy;
   }
   for (const a of nodes) {
-    a.vx -= a.x * g * alpha; a.vy -= a.y * g * alpha;
+    a.vx -= (a.x - (a.ax || 0)) * g * alpha; a.vy -= (a.y - (a.ay || 0)) * g * alpha;
     if (a === fixed) { a.vx = a.vy = 0; continue; }
     a.vx *= FRICTION; a.vy *= FRICTION;
     const sp = Math.hypot(a.vx, a.vy);
@@ -57,7 +60,7 @@ export function spring(l, forces, maxW) {
     case 'subject': return { len: D * 0.45, k: S * 1.2 };
     case 'ghost': return { len: D * 1.4, k: S * 0.08 };
     default: {
-      const t = Math.min(1, l.w / (maxW || 1));
+      const t = l.rel ?? Math.min(1, l.w / (maxW || 1));
       return { len: D * (1.6 - 0.9 * t), k: S * (0.15 + 0.85 * t) * 0.5 };
     }
   }

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   TYPES, YEARS, GROUPS, R, TOTAL_ECTS, defaultFilters, rowShare, aggregate, similarity, mostSimilar, buildGraph,
   radius, normalize, searchSubjects, groupMatches, yearLabel, parseYears, formatYears, parseLink, serializeLink,
+  countryOf, discId, parseId, planTotals,
 } from '../src/model.js';
 import { step, spring, DEFAULT_FORCES } from '../src/physics.js';
 import { STRINGS, detectLang, numberFormat } from '../src/i18n.js';
@@ -12,12 +13,21 @@ const DATA = JSON.parse(readFileSync(new URL('../data/graph-data.json', import.m
 const uniIndex = (key) => DATA.universities.findIndex((u) => u.key === key);
 const discIndex = (key) => DATA.disciplines.findIndex((d) => d.key === key);
 const close = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
+const SPAIN = 0;
+const isSpain = (i) => countryOf(DATA, i) === SPAIN;
+const spainIdx = DATA.universities.map((_, i) => i).filter(isSpain);
+const groupOf = DATA.universities.map((_, i) => countryOf(DATA, i));
+const sims = (a) => similarity(a.uniVec, a.uniTot, groupOf);
 
 // ---------- data integrity ----------
-test('data: 35 public faculties, each with a unique key and an https source', () => {
-  assert.equal(DATA.universities.length, 35);
-  assert.equal(new Set(DATA.universities.map((u) => u.key)).size, 35);
+test('data: 35 Spanish faculties plus the Latin American ones, each with a unique key, a country and an https source', () => {
+  assert.equal(spainIdx.length, 35);
+  assert.equal(DATA.countries[SPAIN].key, 'es');
+  assert.equal(DATA.countries[SPAIN].unit.es, 'ECTS');
+  assert.equal(new Set(DATA.universities.map((u) => u.key)).size, DATA.universities.length);
+  assert.ok(DATA.universities.length > 35);
   for (const u of DATA.universities) {
+    assert.ok(Number.isInteger(u.country) && DATA.countries[u.country], u.key);
     assert.match(u.url, /^https:\/\//, u.key);
     assert.ok(u.name && u.short && u.region && u.campus, u.key);
     assert.equal(Boolean(u.notes.es), Boolean(u.notes.en), `notes in both languages for ${u.key}`);
@@ -34,9 +44,10 @@ test('data: every row is well formed', () => {
   }
 });
 
-test('data: every plan totals 360 ECTS except Almería, whose source lists 357', () => {
+test('data: every Spanish plan totals 360 ECTS except Almería, whose source lists 357', () => {
   const agg = aggregate(DATA, defaultFilters());
   DATA.universities.forEach((u, i) => {
+    if (!isSpain(i)) return;
     const expected = u.key === 'ual' ? 357 : TOTAL_ECTS;
     assert.ok(close(agg.uniTot[i], expected), `${u.key}: ${agg.uniTot[i]}`);
   });
@@ -57,6 +68,14 @@ test('data: placements, final projects and electives map to their own nodes', ()
   }
 });
 
+test('data: Latin American plans match the totals their sources state', () => {
+  const t = planTotals(DATA), at = (k) => t[uniIndex(k)];
+  assert.equal(at('unam'), 433); // Plan 2023: 433 credits
+  assert.equal(at('ucr'), 258); // 258 credits (two 0-credit courses not listed)
+  assert.equal(at('unlp'), 6518); // 5,400 h compulsory + every listed elective
+  for (const c of DATA.countries.slice(1)) assert.ok(DATA.universities.some((u) => u.country === DATA.countries.indexOf(c)), c.key);
+});
+
 test('data: classification spot checks', () => {
   const tagsOf = (uni, name) => {
     const r = DATA.rows.find((x) => x[R.UNI] === uniIndex(uni) && x[R.NAME] === name);
@@ -68,6 +87,10 @@ test('data: classification spot checks', () => {
   assert.deepEqual(tagsOf('ucm', 'Anestesiología, Reanimación y Terapéutica del Dolor'), ['anaesthesia']);
   assert.deepEqual(tagsOf('uca', 'Medicina y Cirugía Respiratorio'), ['respiratory', 'surgery']);
   assert.deepEqual(tagsOf('uv', 'Neuroanatomía'), ['anatomy']); // basic science, not clinical neurology
+  assert.deepEqual(tagsOf('uady', 'Neurología'), ['neurology']); // not nephro-urology
+  assert.deepEqual(tagsOf('ucr', 'Genética Médica'), ['genetics']); // not ethics
+  assert.deepEqual(tagsOf('unam', 'Salud de la Mujer'), ['obgyn']);
+  assert.deepEqual(tagsOf('unsaac', 'Internado Rural'), ['placements']);
 });
 
 // ---------- filters and aggregation ----------
@@ -105,14 +128,14 @@ test('aggregate: per-type and per-discipline totals add up to the university tot
 test('aggregate: national requirements visible in the data (≥ 54 ECTS placements + TFG in year 6 almost everywhere)', () => {
   const f = defaultFilters(); f.types = new Set(['PE']);
   const a = aggregate(DATA, f);
-  const withPlacements = a.uniTot.filter((t) => t >= 40).length;
+  const withPlacements = a.uniTot.filter((t, i) => isSpain(i) && t >= 40).length;
   assert.ok(withPlacements >= 30, `${withPlacements} faculties with ≥ 40 ECTS of placements`);
 });
 
 // ---------- similarity ----------
 test('similarity: symmetric, bounded, 1 on the diagonal', () => {
   const a = aggregate(DATA, defaultFilters());
-  const s = similarity(a.uniVec, a.uniTot);
+  const s = sims(a);
   for (let i = 0; i < s.length; i++) {
     assert.equal(s[i][i], 1);
     for (let j = 0; j < s.length; j++) {
@@ -124,8 +147,8 @@ test('similarity: symmetric, bounded, 1 on the diagonal', () => {
 
 test('similarity: centred, so shared blocks do not make every pair look alike', () => {
   const a = aggregate(DATA, defaultFilters());
-  const s = similarity(a.uniVec, a.uniTot);
-  const off = s.flatMap((row, i) => row.filter((_, j) => j !== i));
+  const s = sims(a);
+  const off = spainIdx.flatMap((i) => spainIdx.filter((j) => j !== i).map((j) => s[i][j]));
   const mean = off.reduce((x, y) => x + y, 0) / off.length;
   assert.ok(mean < 0.3, `mean off-diagonal similarity ${mean}`);
   assert.ok(Math.max(...off) > 0.4, 'some plans are clearly alike');
@@ -139,11 +162,20 @@ test('similarity: identical plans score 1, inactive plans score 0', () => {
   assert.equal(s[0][3], 0);
 });
 
+test('similarity: plans of different countries are never compared', () => {
+  const a = aggregate(DATA, defaultFilters()), s = sims(a);
+  const unam = uniIndex('unam'), uady = uniIndex('uady'), uv = uniIndex('uv');
+  assert.equal(s[uv][unam], 0);
+  assert.equal(s[unam][uv], 0);
+  assert.notEqual(s[unam][uady], 0);
+  assert.ok(mostSimilar(s, unam, () => true, 5, groupOf).every(([j]) => groupOf[j] === groupOf[unam]));
+});
+
 test('mostSimilar: sorted, excludes itself and hidden plans', () => {
   const a = aggregate(DATA, defaultFilters());
-  const s = similarity(a.uniVec, a.uniTot);
+  const s = sims(a);
   const uv = uniIndex('uv'), hidden = new Set([uniIndex('ull')]);
-  const top = mostSimilar(s, uv, (j) => !hidden.has(j), 5);
+  const top = mostSimilar(s, uv, (j) => !hidden.has(j), 5, groupOf);
   assert.equal(top.length, 5);
   assert.ok(top.every(([j]) => j !== uv && !hidden.has(j)));
   for (let k = 1; k < top.length; k++) assert.ok(top[k - 1][1] >= top[k][1]);
@@ -151,28 +183,51 @@ test('mostSimilar: sorted, excludes itself and hidden plans', () => {
 
 // ---------- graph ----------
 test('buildGraph network: links only between existing nodes, weights = ECTS', () => {
-  const f = defaultFilters(), a = aggregate(DATA, f), s = similarity(a.uniVec, a.uniTot);
+  const f = defaultFilters(), a = aggregate(DATA, f), s = sims(a);
   const g = buildGraph(DATA, a, s, f, { view: 'network' });
   const ids = new Set(g.nodes.map((n) => n.id));
-  assert.equal(g.nodes.filter((n) => n.type === 'uni').length, 35);
+  assert.equal(g.nodes.filter((n) => n.type === 'uni').length, DATA.universities.length);
   assert.ok(g.links.every((l) => ids.has(l.s) && ids.has(l.t) && l.w > 0));
   const uv = uniIndex('uv');
   const sum = g.links.filter((l) => l.s === 'u' + uv).reduce((x, l) => x + l.w, 0);
   assert.ok(close(sum, 360));
 });
 
-test('buildGraph similarity: universities only, each with at least 3 links', () => {
-  const f = defaultFilters(), a = aggregate(DATA, f), s = similarity(a.uniVec, a.uniTot);
+test('buildGraph: one separate graph per country, no link crosses countries', () => {
+  const f = defaultFilters(), a = aggregate(DATA, f), s = sims(a);
+  for (const view of ['network', 'similarity']) {
+    const g = buildGraph(DATA, a, s, f, { view, expanded: new Set([uniIndex('unam'), uniIndex('uv')]) });
+    const byId = new Map(g.nodes.map((n) => [n.id, n]));
+    assert.ok(g.links.every((l) => byId.get(l.s).c === byId.get(l.t).c), view);
+    assert.ok(g.nodes.filter((n) => n.type === 'uni').every((n) => n.c === countryOf(DATA, n.i)));
+  }
+  const g = buildGraph(DATA, a, s, f, { view: 'network' });
+  const anat = discIndex('anatomy'), mx = DATA.countries.findIndex((c) => c.key === 'mx');
+  assert.ok(g.nodes.some((n) => n.id === discId(anat, SPAIN)) && g.nodes.some((n) => n.id === discId(anat, mx)));
+  assert.equal(discId(anat, SPAIN), 'd' + anat); // Spain keeps the old ids
+  assert.deepEqual(parseId(discId(anat, mx)), { type: 'd', i: anat, c: mx });
+  assert.ok(g.links.filter((l) => l.kind === 'ects').every((l) => l.rel > 0 && l.rel <= 1));
+});
+
+test('buildGraph: hiding a country hides its whole graph', () => {
+  const f = defaultFilters(); f.hiddenCountries.add(SPAIN);
+  const a = aggregate(DATA, f), g = buildGraph(DATA, a, sims(a), f, { view: 'network' });
+  assert.ok(g.nodes.every((n) => n.c !== SPAIN));
+  assert.ok(g.nodes.some((n) => n.type === 'uni'));
+});
+
+test('buildGraph similarity: universities only, Spanish plans with at least 3 links', () => {
+  const f = defaultFilters(), a = aggregate(DATA, f), s = sims(a);
   const g = buildGraph(DATA, a, s, f, { view: 'similarity' });
   assert.ok(g.nodes.every((n) => n.type === 'uni'));
   const deg = new Map(); for (const l of g.links) { deg.set(l.s, (deg.get(l.s) || 0) + 1); deg.set(l.t, (deg.get(l.t) || 0) + 1); }
-  assert.ok(g.nodes.every((n) => (deg.get(n.id) || 0) >= 3));
+  assert.ok(g.nodes.filter((n) => n.c === SPAIN).every((n) => (deg.get(n.id) || 0) >= 3));
   assert.ok(g.links.every((l) => l.wn >= 0 && l.wn <= 1));
 });
 
 test('buildGraph: hidden groups and regions, and expanded subjects', () => {
   const f = defaultFilters(); f.hiddenGroups.add('basic'); f.hiddenRegions.add('Cataluña');
-  const a = aggregate(DATA, f), s = similarity(a.uniVec, a.uniTot);
+  const a = aggregate(DATA, f), s = sims(a);
   const uv = uniIndex('uv');
   const g = buildGraph(DATA, a, s, f, { view: 'network', expanded: new Set([uv]) });
   assert.ok(!g.nodes.some((n) => n.type === 'disc' && DATA.disciplines[n.i].group === 'basic'));
@@ -183,7 +238,7 @@ test('buildGraph: hidden groups and regions, and expanded subjects', () => {
 });
 
 test('radius: positive and finite for every node', () => {
-  const f = defaultFilters(), a = aggregate(DATA, f), s = similarity(a.uniVec, a.uniTot);
+  const f = defaultFilters(), a = aggregate(DATA, f), s = sims(a);
   const g = buildGraph(DATA, a, s, f, { view: 'network', expanded: new Set([0]) });
   const maxDisc = Math.max(...g.nodes.filter((n) => n.type === 'disc').map((n) => n.val));
   for (const n of g.nodes) { const r = radius(n, 'network', maxDisc); assert.ok(r > 0 && Number.isFinite(r)); }
@@ -206,9 +261,18 @@ test('physics: a held node does not move and keeps the layout warm', () => {
   assert.ok(alpha >= 0.25);
 });
 
+test('physics: nodes of different countries do not push each other and settle at their own anchors', () => {
+  const a = { x: 0, y: 0, vx: 0, vy: 0, r: 5, c: 0, ax: 0, ay: 0 }, b = { x: 3, y: 0, vx: 0, vy: 0, r: 5, c: 1, ax: 2000, ay: 0 };
+  let alpha = 1;
+  for (let k = 0; k < 600; k++) alpha = step([a, b], [], alpha, { ...DEFAULT_FORCES, gravity: 5 }, null, 1);
+  assert.ok(b.x > a.x + 1000, `b should drift to its anchor: ${b.x}`);
+});
+
 test('physics: heavier links are shorter and stiffer', () => {
   const light = spring({ w: 1, kind: 'ects' }, DEFAULT_FORCES, 20), heavy = spring({ w: 20, kind: 'ects' }, DEFAULT_FORCES, 20);
   assert.ok(heavy.len < light.len && heavy.k > light.k);
+  const rl = spring({ w: 900, rel: 0.1, kind: 'ects' }, DEFAULT_FORCES, 20), rh = spring({ w: 5, rel: 1, kind: 'ects' }, DEFAULT_FORCES, 20);
+  assert.ok(rh.len < rl.len, 'relative weight (per country) wins over raw credits');
 });
 
 // ---------- search, labels, links ----------
@@ -226,7 +290,7 @@ test('years: labels, parsing and formatting round-trip', () => {
   assert.equal(yearLabel([3]), '3º');
   assert.equal(yearLabel([4, 5, 6]), '4º–6º');
   assert.deepEqual([...parseYears('1-3,5')].sort(), [1, 2, 3, 5]);
-  assert.equal(parseYears('9').size, 6);
+  assert.equal(parseYears('9').size, YEARS.length);
   assert.equal(formatYears(new Set([1, 2, 3, 5])), '1-3,5');
   assert.equal(formatYears(parseYears('2,4-6')), '2,4-6');
 });
@@ -242,9 +306,14 @@ test('deep links: parse and serialise round-trip', () => {
   const back = serializeLink({ view: l.view, focus: l.focus, expanded: l.expanded, years: l.years, types: l.types, q: '', lang: 'en' }, DATA);
   assert.deepEqual(parseLink(back, DATA), l);
   assert.equal(parseLink('?focus=anatomy', DATA).focus, 'd' + discIndex('anatomy'));
+  const pe = DATA.countries.findIndex((c) => c.key === 'pe');
+  const fp = parseLink('?focus=anatomy.pe', DATA).focus;
+  assert.equal(fp, discId(discIndex('anatomy'), pe));
+  assert.equal(serializeLink({ focus: fp }, DATA), '?focus=anatomy.pe');
+  assert.equal(parseLink('?focus=unam', DATA).focus, 'u' + uniIndex('unam'));
   assert.equal(serializeLink({ view: 'network', years: new Set(YEARS), types: new Set(TYPES), expanded: new Set() }, DATA), '');
   const bad = parseLink('?view=x&focus=nope&types=ZZ', DATA);
-  assert.equal(bad.view, 'network'); assert.equal(bad.focus, null); assert.equal(bad.types.size, 5);
+  assert.equal(bad.view, 'network'); assert.equal(bad.focus, null); assert.equal(bad.types.size, TYPES.length);
 });
 
 // ---------- i18n ----------
